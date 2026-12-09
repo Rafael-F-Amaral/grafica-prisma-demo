@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 64" fill="none">
+  <!-- Geometric Prism Mark -->
+  <polygon points="32,8 56,50 8,50" fill="#F97316" fill-opacity="0.16" stroke="#F97316" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="32,8 56,50 32,38" fill="#F97316"/>
+  <polygon points="32,8 8,50 32,38" fill="#0F766E"/>
+  <polygon points="8,50 56,50 32,38" fill="#EA580C" fill-opacity="0.85"/>
+  <!-- Brand Wordmark -->
+  <text x="72" y="34" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="800" letter-spacing="-0.5" fill="#F97316">PRISMA</text>
+  <text x="73" y="49" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="700" letter-spacing="2.4" fill="#64748B">GRÁFICA &amp; OS</text>
+</svg>

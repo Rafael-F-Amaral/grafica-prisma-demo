@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <rect width="400" height="300" fill="#F8FAFC"/>
+  <polygon points="56,64 152,48 152,236 56,252" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <polygon points="152,48 248,64 248,252 152,236" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2"/>
+  <polygon points="248,64 344,48 344,236 248,252" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="72" y="88" width="64" height="44" rx="6" fill="#F97316"/>
+  <rect x="168" y="92" width="64" height="12" rx="4" fill="#0F766E"/>
+  <rect x="264" y="88" width="64" height="80" rx="6" fill="#0F766E" fill-opacity="0.18"/>
+  <text x="200" y="280" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="#334155">FOLDER TRI-FOLD A4 • COUCHÊ 170g</text>
+</svg>

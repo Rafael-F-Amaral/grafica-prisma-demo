@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <rect width="400" height="300" fill="#FFF7ED"/>
+  <polygon points="100,90 200,45 300,90 200,135" fill="#FDBA74" stroke="#EA580C" stroke-width="2"/>
+  <polygon points="100,90 200,135 200,245 100,200" fill="#FB923C" stroke="#EA580C" stroke-width="2"/>
+  <polygon points="300,90 200,135 200,245 300,200" fill="#F97316" stroke="#EA580C" stroke-width="2"/>
+  <text x="200" y="274" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#9A3412">EMBALAGEM KRAFT • FACA ESPECIAL</text>
+</svg>

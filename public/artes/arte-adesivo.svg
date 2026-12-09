@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <rect width="400" height="300" fill="#F8FAFC"/>
+  <circle cx="145" cy="145" r="78" fill="#0F766E"/>
+  <circle cx="145" cy="145" r="64" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="6 4"/>
+  <text x="145" y="140" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="800" fill="#FFFFFF">CAFÉ</text>
+  <text x="145" y="162" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#FDBA74">SERRA VERDE</text>
+  <rect x="240" y="75" width="120" height="140" rx="16" fill="#F97316"/>
+  <rect x="252" y="87" width="96" height="116" rx="10" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="4 4"/>
+  <text x="300" y="140" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" font-weight="800" fill="#FFFFFF">VINIL</text>
+  <text x="300" y="160" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#FFF7ED">RECORTE</text>
+</svg>
