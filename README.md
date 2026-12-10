@@ -3,7 +3,7 @@
 Sistema de gestão operacional para gráficas rápidas e comunicação visual, reunindo cadastro de clientes, ordens de serviço, galeria de artes aprovadas e controle financeiro em uma interface responsiva.
 
 > **Demo ao Vivo (Vercel):** [Acessar Demo](https://grafica-prisma-demo.vercel.app/)  
-> **Vídeo de Demonstração (YouTube):** [Assistir no YouTube](https://youtu.be/hYmBixZNQwg)
+> **Vídeo de Demonstração (YouTube):** [Assistir no YouTube](https://youtu.be/FkPZlvOl2rg)
 
 ---
 
