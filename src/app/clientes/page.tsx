@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import { Search, Plus, Phone, Mail, MapPin, MoreVertical, ChevronRight, UserPlus, ReceiptText, ChevronLeft, Trash2 } from "lucide-react";
+import { Search, Plus, Phone, ChevronRight, ChevronLeft, Trash2 } from "lucide-react";
 import {
   listClientesResumo,
   deleteOrdemServico,
@@ -14,7 +14,7 @@ import {
   type MockOrdemServico,
   type MockArte,
 } from "@/lib/mockPrintDb";
-import { useSearchParams, useRouter, usePathname } from "next/navigation";
+import { useSearchParams, usePathname } from "next/navigation";
 import { NewClientModal } from "../../components/modals/new-client-modal";
 import { NewServiceModal } from "../../components/modals/new-service-modal";
 import Image from 'next/image';
@@ -48,7 +48,6 @@ function ClientesContent() {
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const cameraInputRef = React.useRef<HTMLInputElement>(null);
   const searchParams = useSearchParams();
-  const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
@@ -168,31 +167,6 @@ function ClientesContent() {
     return filteredClients.slice(start, start + itemsPerPage);
   }, [filteredClients, currentPage]);
 
-  function getInitials(name: string) {
-    if (!name) return 'C';
-    // Remove extra spaces and split
-    const parts = name.trim().split(/\s+/);
-    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
-    return name.substring(0, 2).toUpperCase();
-  }
-
-  function getColorClass(name: string) {
-    const colors = [
-      'bg-pink-100 text-pink-600',
-      'bg-[#E1F0DA] text-[#719E5A]',
-      'bg-[#D3E8E1] text-[#4A8F7B]',
-      'bg-[#EAE4F2] text-[#8B74B4]',
-      'bg-[#FDF3D5] text-[#D4A32D]',
-      'bg-[#E4F0F9] text-[#699EC9]',
-      'bg-[#FCECD9] text-[#DF8E45]',
-      'bg-[#DCF3EB] text-[#55AD8B]'
-    ];
-    let sum = 0;
-    const safeName = name || "C";
-    for(let i=0; i<safeName.length; i++) sum += safeName.charCodeAt(i);
-    return colors[sum % colors.length];
-  }
-
   return (
     <div className="w-full max-w-[1200px] mx-auto pb-8 font-sans h-full flex flex-col">
       {/* Desktop Header */}
@@ -251,7 +225,7 @@ function ClientesContent() {
               <div className="p-8 text-center text-gray-400 dark:text-slate-500">Carregando clientes...</div>
             ) : paginatedClients.length === 0 ? (
               <div className="p-8 text-center text-gray-400 dark:text-slate-500">Nenhum cliente encontrado.</div>
-            ) : paginatedClients.map((client, index) => {
+            ) : paginatedClients.map((client) => {
               const isActive = selectedClientId === client.cliente_id;
               
               let dtServico = '-';
@@ -282,7 +256,7 @@ function ClientesContent() {
                   {/* Mobile Services count (visible only on mobile) */}
                   <div className="md:hidden absolute right-6 flex flex-col items-end">
                      <p className="text-[14px] font-bold text-gray-700 dark:text-slate-200">{client.total_servicos || 0}</p>
-                     <p className="text-[11px] text-gray-400 dark:text-slate-500">serviços</p>
+                     <p className="text-[11px] text-gray-400 dark:text-slate-500">{client.total_servicos === 1 ? 'serviço' : 'serviços'}</p>
                      <ChevronRight className="w-4 h-4 text-gray-300 dark:text-slate-600 absolute -right-5 top-1/2 -translate-y-1/2" />
                   </div>
                   
@@ -364,31 +338,33 @@ function ClientesContent() {
                       <p className="text-[22px] font-black text-gray-900 dark:text-slate-100 leading-tight mt-1">
                         {services.reduce((acc, curr) => acc + (curr.valor_venda || 0), 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                       </p>
-                      <p className="text-[13px] text-gray-400 dark:text-slate-500 mt-1 font-medium">{client.total_servicos || 0} serviços concluídos</p>
+                      <p className="text-[13px] text-gray-400 dark:text-slate-500 mt-1 font-medium">
+                        {client.total_servicos === 1 ? '1 serviço concluído' : `${client.total_servicos || 0} serviços concluídos`}
+                      </p>
                     </div>
                   </div>
                 </div>
               </div>
-              <div className="flex flex-col md:flex-row md:items-center md:justify-center gap-3 py-6 md:py-8 w-full border-b border-gray-200 dark:border-slate-800 px-6 md:px-8">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-center gap-2.5 py-5 md:py-6 w-full border-b border-gray-200 dark:border-slate-800 px-6 md:px-8">
                 <button 
                   onClick={() => setIsServiceModalOpen(true)}
-                  className="w-full md:w-auto px-6 h-[44px] rounded-xl bg-[#F97316] text-white font-semibold text-[15px] hover:bg-[#EA580C] transition-colors flex items-center justify-center gap-2 shadow-sm"
+                  className="w-full sm:w-auto px-4 h-[42px] rounded-xl bg-[#F97316] text-white font-semibold text-[14px] hover:bg-[#EA580C] transition-colors flex items-center justify-center gap-2 shadow-sm whitespace-nowrap cursor-pointer"
                 >
-                  <Plus className="w-5 h-5" strokeWidth={2.5} />
+                  <Plus className="w-4 h-4 shrink-0" strokeWidth={2.5} />
                   Registrar serviço
                 </button>
                 <button 
                   onClick={() => { setEditingClient(client); setIsModalOpen(true); }}
-                  className="w-full md:w-auto px-6 h-[44px] rounded-xl bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-300 font-semibold text-[15px] hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors flex items-center justify-center shadow-sm"
+                  className="w-full sm:w-auto px-4 h-[42px] rounded-xl bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-300 font-semibold text-[14px] hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors flex items-center justify-center shadow-sm whitespace-nowrap cursor-pointer"
                 >
                   Editar Perfil
                 </button>
                 <button 
                   onClick={() => setClientToDelete(client.cliente_id)}
-                  className="w-full md:w-auto px-6 h-[44px] rounded-xl bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-500 font-semibold text-[15px] hover:bg-red-100 dark:hover:bg-red-500/20 transition-colors flex items-center justify-center gap-2 shadow-sm"
+                  className="w-full sm:w-auto px-4 h-[42px] rounded-xl bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-500 font-semibold text-[14px] hover:bg-red-100 dark:hover:bg-red-500/20 transition-colors flex items-center justify-center gap-2 shadow-sm whitespace-nowrap cursor-pointer"
                   title="Excluir Cliente"
                 >
-                  <Trash2 className="w-4 h-4" /> Excluir Cliente
+                  <Trash2 className="w-4 h-4 shrink-0" /> Excluir Cliente
                 </button>
               </div>
 
@@ -420,8 +396,8 @@ function ClientesContent() {
                   <div className="flex md:grid md:grid-cols-5 gap-3 overflow-x-auto pb-4 md:pb-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                     {loadingDetails ? <span className="text-[13px] text-gray-400 dark:text-slate-500">Carregando...</span> : arts.length === 0 ? <span className="text-[13px] text-gray-400 dark:text-slate-500">Nenhuma arte salva</span> : arts.slice(0,5).map((arte, i) => (
                       <div 
-                        key={i} 
-                        className="flex flex-col min-w-[120px] md:min-w-0 group cursor-pointer"
+                        key={arte.id} 
+                        className="flex flex-col w-[132px] shrink-0 md:w-auto md:shrink group cursor-pointer"
                         onClick={() => setPreviewImageUrl(arte.storage_path)}
                       >
                         <div className="aspect-[3/4] w-full rounded-2xl bg-gray-100 dark:bg-slate-800 mb-2 overflow-hidden border border-gray-100 dark:border-slate-700/50 shadow-sm relative">
@@ -453,7 +429,7 @@ function ClientesContent() {
                     {/* Vertical Timeline Line */}
                     <div className="absolute left-[19px] top-6 bottom-4 w-[2px] bg-orange-100 dark:bg-[#F97316]/20"></div>
 
-                    {loadingDetails ? <span className="text-[13px] text-gray-400 dark:text-slate-500">Carregando...</span> : services.length === 0 ? <span className="text-[13px] text-gray-400 dark:text-slate-500">Nenhum serviço</span> : services.map((item, i) => {
+                    {loadingDetails ? <span className="text-[13px] text-gray-400 dark:text-slate-500">Carregando...</span> : services.length === 0 ? <span className="text-[13px] text-gray-400 dark:text-slate-500">Nenhum serviço</span> : services.map((item) => {
                       const dt = new Date(item.created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
                       const price = (item.valor_venda || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
                       

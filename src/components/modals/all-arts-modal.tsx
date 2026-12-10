@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { X, Loader2 } from 'lucide-react';
 import { listArtes, type MockArte } from "@/lib/mockPrintDb";
 
@@ -77,9 +78,11 @@ export function AllArtsModal({ isOpen, onClose, onImageClick }: AllArtsModalProp
                   onClick={() => onImageClick(arte.storage_path)}
                 >
                   <div className="aspect-[4/3] w-full rounded-2xl bg-gray-100 dark:bg-slate-800 mb-3 overflow-hidden border border-gray-100 dark:border-slate-700/50 shadow-sm relative">
-                    <img 
+                    <Image 
                       src={arte.storage_path} 
                       alt="Arte"
+                      width={320}
+                      height={240}
                       className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300"
                     />
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 dark:group-hover:bg-white/10 transition-colors pointer-events-none" />

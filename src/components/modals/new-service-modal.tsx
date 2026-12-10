@@ -1,4 +1,4 @@
-import React, { useState, useRef, DragEvent, useEffect } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { X, Calendar, Info, Package, MapPin, DollarSign, PenTool, ImageIcon, Trash2, Camera } from "lucide-react";
 import { createOrdemServico, updateOrdemServico, uploadArteFile } from "@/lib/mockPrintDb";
 import { ImagePreviewModal } from "./image-preview-modal";
@@ -31,8 +31,6 @@ export function NewServiceModal({ clientId, onClose, onSuccess, initialData }: N
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
   
   const [images, setImages] = useState<File[]>([]);
-  const [createdServiceId, setCreatedServiceId] = useState<string | null>(null);
-  const [isDraggingOver, setIsDraggingOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
@@ -59,13 +57,6 @@ export function NewServiceModal({ clientId, onClose, onSuccess, initialData }: N
     if (files && files.length > 0) {
       setImages(prev => [...prev, ...Array.from(files)]);
     }
-  };
-
-  const handleDrop = (e: DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDraggingOver(false);
-    handleFilesSelected(e.dataTransfer.files);
   };
 
   const removeImage = (index: number) => {
@@ -100,10 +91,10 @@ export function NewServiceModal({ clientId, onClose, onSuccess, initialData }: N
       
       let finalDate = null;
       if (data && data.length === 10) {
-        finalDate = new Date(data.split('/').reverse().join('-')).toISOString();
+        finalDate = new Date(`${data.split('/').reverse().join('-')}T12:00:00`).toISOString();
       }
 
-      let serviceId = initialData?.id || createdServiceId;
+      let serviceId = initialData?.id || null;
       const payload = {
         cliente_id: clientId,
         produto_nome: produto,
@@ -120,7 +111,6 @@ export function NewServiceModal({ clientId, onClose, onSuccess, initialData }: N
       } else {
         const serviceData = createOrdemServico(payload);
         serviceId = serviceData.id;
-        setCreatedServiceId(serviceId);
       }
 
       if (images.length > 0 && serviceId) {
@@ -143,7 +133,7 @@ export function NewServiceModal({ clientId, onClose, onSuccess, initialData }: N
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
       <div className="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-2xl shadow-xl border border-gray-100 dark:border-slate-800 overflow-hidden max-h-[90vh] flex flex-col">
         <div className="px-6 py-4 border-b border-gray-100 dark:border-slate-800 flex justify-between items-center shrink-0">
           <h2 className="text-lg font-bold text-gray-900 dark:text-slate-100">{initialData ? 'Editar Serviço' : 'Novo Serviço'}</h2>
@@ -174,7 +164,7 @@ export function NewServiceModal({ clientId, onClose, onSuccess, initialData }: N
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="space-y-1.5">
                 <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">Quantidade *</label>
                 <div className="relative">
@@ -193,7 +183,7 @@ export function NewServiceModal({ clientId, onClose, onSuccess, initialData }: N
               </div>
               
               <div className="space-y-1.5">
-                <label className="text-sm font-semibold text-gray-700 dark:text-slate-300 text-nowrap">Custo Produção (R$)</label>
+                <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">Custo Produção (R$)</label>
                 <div className="relative">
                   <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
                     <DollarSign className="w-4 h-4" />
@@ -208,7 +198,7 @@ export function NewServiceModal({ clientId, onClose, onSuccess, initialData }: N
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-sm font-semibold text-gray-700 dark:text-slate-300 text-nowrap">Valor Venda (R$) *</label>
+                <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">Valor Venda (R$) *</label>
                 <div className="relative">
                   <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
                     <DollarSign className="w-4 h-4" />
@@ -224,7 +214,7 @@ export function NewServiceModal({ clientId, onClose, onSuccess, initialData }: N
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">Fornecedor</label>
                 <div className="relative">
@@ -235,7 +225,7 @@ export function NewServiceModal({ clientId, onClose, onSuccess, initialData }: N
                     type="text" 
                     value={fornecedor}
                     onChange={e => setFornecedor(e.target.value)}
-                    placeholder="Futura Imprints, etc"
+                    placeholder="Ex: Gráfica parceira"
                     className="w-full h-11 pl-10 pr-3 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-sm focus:outline-none focus:border-[#F97316] focus:ring-1 focus:ring-[#F97316] text-gray-900 dark:text-slate-100"
                   />
                 </div>
@@ -282,6 +272,7 @@ export function NewServiceModal({ clientId, onClose, onSuccess, initialData }: N
                 <div className="grid grid-cols-4 sm:grid-cols-5 gap-3 mb-3">
                   {images.map((img, index) => (
                     <div key={index} className="relative group aspect-square rounded-xl overflow-hidden border border-gray-200 dark:border-slate-700 bg-gray-100 dark:bg-slate-800 cursor-pointer" onClick={() => setPreviewImageUrl(URL.createObjectURL(img))}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={URL.createObjectURL(img)} alt="preview" className="w-full h-full object-cover" />
                       <button
                         type="button"

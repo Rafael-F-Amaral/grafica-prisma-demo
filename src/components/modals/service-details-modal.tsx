@@ -74,7 +74,7 @@ export function ServiceDetailsModal({ serviceId, onClose, onEdit }: ServiceDetai
 
   if (loading || !service) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+      <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
         <div className="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-2xl shadow-xl border border-gray-100 dark:border-slate-800 flex items-center justify-center h-[300px]">
           <span className="text-gray-400 font-medium animate-pulse">Carregando detalhes...</span>
         </div>
@@ -88,7 +88,7 @@ export function ServiceDetailsModal({ serviceId, onClose, onEdit }: ServiceDetai
 
   return (
     <>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+      <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
         <div className="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-2xl shadow-xl border border-gray-100 dark:border-slate-800 overflow-hidden max-h-[90vh] flex flex-col">
         
         {/* Header */}
@@ -218,7 +218,7 @@ export function ServiceDetailsModal({ serviceId, onClose, onEdit }: ServiceDetai
               <p className="text-[13px] text-gray-500">Nenhuma arte anexada a este serviço.</p>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {artes.map((arte, i) => (
+                {artes.map((arte) => (
                   <div key={arte.id} className="relative aspect-square rounded-2xl overflow-hidden border border-gray-200 dark:border-slate-700 group bg-gray-100 dark:bg-slate-800 cursor-pointer" onClick={() => setPreviewImageUrl(arte.storage_path)}>
                     <Image 
                       src={arte.storage_path} 

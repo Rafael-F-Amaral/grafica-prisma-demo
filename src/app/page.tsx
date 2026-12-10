@@ -12,7 +12,15 @@ import {
 } from "@/lib/mockPrintDb";
 import { AllArtsModal } from "@/components/modals/all-arts-modal";
 import { ImagePreviewModal } from "@/components/modals/image-preview-modal";
+import { ServiceDetailsModal } from "@/components/modals/service-details-modal";
 import Image from 'next/image';
+
+function formatLocalDate(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
 
 export default function Home() {
   const [metrics, setMetrics] = useState({ 
@@ -30,18 +38,20 @@ export default function Home() {
 
   const [isAllArtsOpen, setIsAllArtsOpen] = useState(false);
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
+  const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
 
   const [startDate, setStartDate] = useState(() => {
     const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+    return formatLocalDate(new Date(now.getFullYear(), now.getMonth(), 1));
   });
   
   const [endDate, setEndDate] = useState(() => {
     const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().split('T')[0];
+    return formatLocalDate(new Date(now.getFullYear(), now.getMonth() + 1, 0));
   });
 
   const [userName, setUserName] = useState("Prisma");
+  const [greeting, setGreeting] = useState("Bem-vindo");
 
   async function fetchDashboardData(start: string, end: string) {
     if (!start || !end) return;
@@ -73,9 +83,14 @@ export default function Home() {
 
   useEffect(() => {
     const session = getDemoSession();
-    if (session?.name) {
-      queueMicrotask(() => setUserName(session.name));
-    }
+    const hour = new Date().getHours();
+    const nextGreeting = hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite";
+    queueMicrotask(() => {
+      setGreeting(nextGreeting);
+      if (session?.name) {
+        setUserName(session.name);
+      }
+    });
   }, []);
 
   useEffect(() => {
@@ -90,9 +105,6 @@ export default function Home() {
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const currentServices = recentServices.slice(indexOfFirstItem, indexOfLastItem);
   const totalPages = Math.ceil(recentServices.length / itemsPerPage);
-
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite";
 
   return (
     <div className="w-full max-w-[1200px] mx-auto space-y-8 pb-8 font-sans">
@@ -173,13 +185,13 @@ export default function Home() {
           </div>
           
           <div className="flex-1 overflow-x-auto">
-            <table className="w-full text-[14px] border-separate border-spacing-0">
+            <table className="w-full table-fixed text-[13px] border-separate border-spacing-0">
               <thead>
                 <tr className="text-left text-gray-900 dark:text-gray-100 font-bold">
-                  <th className="px-3 sm:px-6 pb-3 pt-2 whitespace-nowrap border-b border-gray-300 dark:border-slate-700/50">Serviço</th>
-                  <th className="px-3 sm:px-6 pb-3 pt-2 whitespace-nowrap border-b border-gray-300 dark:border-slate-700/50">Cliente</th>
-                  <th className="px-3 sm:px-6 pb-3 pt-2 whitespace-nowrap border-b border-gray-300 dark:border-slate-700/50">Data</th>
-                  <th className="px-3 sm:px-6 pb-3 pt-2 text-right whitespace-nowrap border-b border-gray-300 dark:border-slate-700/50">Valor</th>
+                  <th className="w-[46%] sm:w-[35%] pl-5 pr-2 pb-3 pt-2 whitespace-nowrap border-b border-gray-300 dark:border-slate-700/50">Serviço</th>
+                  <th className="w-[26%] sm:w-[25%] px-2 pb-3 pt-2 whitespace-nowrap border-b border-gray-300 dark:border-slate-700/50">Cliente</th>
+                  <th className="hidden sm:table-cell sm:w-[19%] px-2 pb-3 pt-2 whitespace-nowrap border-b border-gray-300 dark:border-slate-700/50">Data</th>
+                  <th className="w-[28%] sm:w-[21%] pl-2 pr-5 pb-3 pt-2 text-right whitespace-nowrap border-b border-gray-300 dark:border-slate-700/50">Valor</th>
                 </tr>
               </thead>
               <tbody>
@@ -190,19 +202,27 @@ export default function Home() {
                 ) : currentServices.map((svc, idx) => {
                   const isLast = idx === currentServices.length - 1;
                   const borderClass = isLast ? "" : "border-b border-gray-300 dark:border-slate-700/50";
+                  const dtFormatted = new Date(svc.created_at).toLocaleDateString('pt-BR');
                   return (
-                    <tr key={svc.id} className="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                      <td className={`px-3 sm:px-6 py-4 ${borderClass}`}>
-                        <div className="flex items-center gap-3">
+                    <tr
+                      key={svc.id}
+                      onClick={() => setSelectedServiceId(svc.id)}
+                      className="hover:bg-gray-50 dark:hover:bg-slate-700/40 transition-colors cursor-pointer"
+                    >
+                      <td className={`pl-5 pr-2 py-3.5 ${borderClass}`}>
+                        <div className="flex items-center gap-2 min-w-0">
                           <div className="w-2 h-2 rounded-full bg-[#F97316] shrink-0"></div>
-                          <span className="font-semibold text-gray-700 dark:text-slate-200 line-clamp-1">{svc.produto_nome}</span>
+                          <div className="min-w-0">
+                            <span className="font-semibold text-gray-700 dark:text-slate-200 truncate block" title={svc.produto_nome}>{svc.produto_nome}</span>
+                            <span className="sm:hidden text-[11px] text-gray-400 dark:text-slate-500 block mt-0.5">{dtFormatted}</span>
+                          </div>
                         </div>
                       </td>
-                      <td className={`px-3 sm:px-6 py-4 text-gray-500 dark:text-slate-400 ${borderClass}`}>
-                        <div className="line-clamp-2 max-w-[120px] sm:max-w-none">{svc.cliente_nome}</div>
+                      <td className={`px-2 py-3.5 text-gray-500 dark:text-slate-400 ${borderClass}`}>
+                        <div className="truncate" title={svc.cliente_nome}>{svc.cliente_nome}</div>
                       </td>
-                      <td className={`px-3 sm:px-6 py-4 text-gray-500 dark:text-slate-400 whitespace-nowrap ${borderClass}`}>{new Date(svc.created_at).toLocaleDateString('pt-BR')}</td>
-                      <td className={`px-3 sm:px-6 py-4 text-right font-semibold text-gray-700 dark:text-slate-200 whitespace-nowrap ${borderClass}`}>
+                      <td className={`hidden sm:table-cell px-2 py-3.5 text-[12px] text-gray-500 dark:text-slate-400 whitespace-nowrap ${borderClass}`}>{dtFormatted}</td>
+                      <td className={`pl-2 pr-5 py-3.5 text-right font-semibold text-gray-700 dark:text-slate-200 whitespace-nowrap ${borderClass}`}>
                         {(svc.valor_venda || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                       </td>
                     </tr>
@@ -286,6 +306,13 @@ export default function Home() {
         onClose={() => setPreviewImageUrl(null)} 
         imageUrl={previewImageUrl} 
       />
+
+      {selectedServiceId && (
+        <ServiceDetailsModal
+          serviceId={selectedServiceId}
+          onClose={() => setSelectedServiceId(null)}
+        />
+      )}
     </div>
   );
 }

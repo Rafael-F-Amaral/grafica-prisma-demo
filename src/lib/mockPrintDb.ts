@@ -392,8 +392,11 @@ export function getDemoSession(): DemoSession {
 
 export function signInDemo(email: string): DemoSession {
   const cleanEmail = (email || 'contato@prisma-grafica.demo').trim();
-  const rawName = cleanEmail.split('@')[0].replace(/[._-]/g, ' ');
-  const name = rawName ? rawName.charAt(0).toUpperCase() + rawName.slice(1) : 'Prisma';
+  const prefix = cleanEmail.split('@')[0].replace(/[._-]/g, ' ').trim();
+  const name =
+    !prefix || prefix.toLowerCase() === 'contato'
+      ? 'Prisma'
+      : prefix.charAt(0).toUpperCase() + prefix.slice(1);
   const session: DemoSession = { email: cleanEmail, name };
   if (typeof window !== 'undefined') {
     window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));

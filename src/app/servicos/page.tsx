@@ -1,18 +1,19 @@
 "use client";
 
-import React, { useEffect, useState, useRef, DragEvent } from "react";
-import { X, ChevronDown, Calendar, Plus, Info, Save, MoreHorizontal, ArrowLeft, User, ImageIcon, Trash2, Camera } from "lucide-react";
+import React, { useEffect, useState, useRef } from "react";
+import { X, ChevronDown, Info, Save, User, ImageIcon, Trash2, Camera } from "lucide-react";
 import {
   listClientesResumo,
   createOrdemServico,
   uploadArteFile,
   type MockClienteResumo,
 } from "@/lib/mockPrintDb";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { ImagePreviewModal } from "../../components/modals/image-preview-modal";
 
 function ServicosContent() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const [clients, setClients] = useState<MockClienteResumo[]>([]);
   const [selectedClient, setSelectedClient] = useState("");
   const [produto, setProduto] = useState("");
@@ -20,7 +21,6 @@ function ServicosContent() {
   const [valor, setValor] = useState("0");
   const [fornecedor, setFornecedor] = useState("");
   const [data, setData] = useState("");
-  const [activeTab, setActiveTab] = useState("pendentes");
   const [obs, setObs] = useState("");
   const [loading, setLoading] = useState(false);
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
@@ -32,7 +32,6 @@ function ServicosContent() {
   const cameraInputRef = useRef<HTMLInputElement>(null);
   
   const [images, setImages] = useState<File[]>([]);
-  const [isDraggingOver, setIsDraggingOver] = useState(false);
 
   const handleFilesSelected = (files: FileList | null) => {
     if (files && files.length > 0) {
@@ -40,24 +39,40 @@ function ServicosContent() {
     }
   };
 
-  const handleDrop = (e: DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDraggingOver(false);
-    handleFilesSelected(e.dataTransfer.files);
-  };
-
   const removeImage = (index: number) => {
     setImages(prev => prev.filter((_, i) => i !== index));
   };
 
+  const resetForm = () => {
+    setSelectedClient("");
+    setSearchQuery("");
+    setProduto("");
+    setQuantidade("1");
+    setValor("0");
+    setFornecedor("");
+    setData("");
+    setObs("");
+    setImages([]);
+  };
+
+  const handleCancel = () => {
+    const hasInput = Boolean(selectedClient || produto || (valor && valor !== "0") || fornecedor || data || obs || images.length > 0);
+    if (hasInput) {
+      resetForm();
+    } else {
+      router.push("/");
+    }
+  };
+
   useEffect(() => {
-    const data = listClientesResumo();
+    const dataList = listClientesResumo();
     queueMicrotask(() => {
-      setClients(data);
+      setClients(dataList);
       const urlClientId = searchParams.get('cliente_id');
-      if (urlClientId && data.some(c => c.cliente_id === urlClientId)) {
-        setSelectedClient(urlClientId);
+      const matched = urlClientId ? dataList.find(c => c.cliente_id === urlClientId) : null;
+      if (matched) {
+        setSelectedClient(matched.cliente_id);
+        setSearchQuery(matched.cliente_nome);
       }
     });
   }, [searchParams]);
@@ -88,18 +103,29 @@ function ServicosContent() {
   };
 
   const handleSave = async () => {
-    if (!selectedClient || !produto || !valor) return alert("Preencha os campos obrigatórios");
+    const numericValor = parseFloat(String(valor).replace(',', '.')) || 0;
+    if (!selectedClient || !produto.trim() || numericValor <= 0) {
+      return alert("Selecione um cliente, informe o produto/serviço e um valor maior que zero.");
+    }
     setLoading(true);
     try {
-      const realValue = (parseFloat(valor.replace(/\D/g, '')) / 100).toFixed(2);
+      const parsedDate =
+        data && data.length === 10
+          ? new Date(
+              data.includes('/')
+                ? `${data.split('/').reverse().join('-')}T12:00:00`
+                : `${data}T12:00:00`
+            ).toISOString()
+          : null;
+
       const serviceData = createOrdemServico({
         cliente_id: selectedClient,
         produto_nome: produto,
-        quantidade: parseInt(quantidade) || 1,
-        valor_venda: parseFloat(realValue) || 0,
+        quantidade: parseInt(quantidade, 10) || 1,
+        valor_venda: Number(numericValor.toFixed(2)),
         fornecedor: fornecedor || null,
         observacao: obs || null,
-        data_entrega: data && data.length === 10 ? new Date(data.split('/').reverse().join('-')).toISOString() : null
+        data_entrega: parsedDate
       });
 
       if (images.length > 0) {
@@ -112,13 +138,7 @@ function ServicosContent() {
       }
       
       alert("Serviço salvo com sucesso!");
-      setProduto("");
-      setQuantidade("1");
-      setValor("0");
-      setFornecedor("");
-      setData("");
-      setObs("");
-      setImages([]);
+      resetForm();
     } catch (err: unknown) {
       console.error(err);
       alert("Erro ao salvar serviço");
@@ -132,7 +152,11 @@ function ServicosContent() {
       {/* Desktop Header */}
       <div className="hidden md:flex flex-col gap-6 md:flex-row md:items-center md:justify-between mb-8">
         <h1 className="text-[32px] font-bold tracking-tight text-gray-900 dark:text-slate-100">Registrar serviço</h1>
-        <button className="flex items-center justify-center gap-2 h-[44px] px-4 rounded-xl bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-200 font-semibold text-[14px] hover:bg-gray-200 dark:hover:bg-slate-900 transition-colors">
+        <button
+          type="button"
+          onClick={handleCancel}
+          className="flex items-center justify-center gap-2 h-[44px] px-4 rounded-xl bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-200 font-semibold text-[14px] hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+        >
           <X className="w-4 h-4" strokeWidth={2.5} />
           Cancelar
         </button>
@@ -283,6 +307,7 @@ function ServicosContent() {
               <div className="grid grid-cols-4 sm:grid-cols-5 gap-3 mb-4">
                 {images.map((img, index) => (
                   <div key={index} className="relative group aspect-square rounded-2xl overflow-hidden border border-gray-200 dark:border-slate-700 bg-gray-100 dark:bg-slate-800 cursor-pointer" onClick={() => setPreviewImageUrl(URL.createObjectURL(img))}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={URL.createObjectURL(img)} alt="preview" className="w-full h-full object-cover" />
                     <button
                       type="button"

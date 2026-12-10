@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, DragEvent, useEffect } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { X, User, Phone, Mail, Building, Image as ImageIcon, Trash2, Camera } from "lucide-react";
 import { createCliente, updateCliente, uploadArteFile } from "@/lib/mockPrintDb";
 import { ImagePreviewModal } from "./image-preview-modal";
@@ -30,8 +30,6 @@ export function NewClientModal({ isOpen, onClose, onSuccess, initialData }: NewC
   
   // Image Upload State
   const [images, setImages] = useState<File[]>([]);
-  const [createdClientId, setCreatedClientId] = useState<string | null>(null);
-  const [isDraggingOver, setIsDraggingOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
@@ -60,13 +58,6 @@ export function NewClientModal({ isOpen, onClose, onSuccess, initialData }: NewC
     }
   };
 
-  const handleDrop = (e: DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDraggingOver(false);
-    handleFilesSelected(e.dataTransfer.files);
-  };
-
   const removeImage = (index: number) => {
     setImages(prev => prev.filter((_, i) => i !== index));
   };
@@ -77,7 +68,7 @@ export function NewClientModal({ isOpen, onClose, onSuccess, initialData }: NewC
     
     setLoading(true);
     try {
-      let clientId = initialData?.id || initialData?.cliente_id || createdClientId;
+      let clientId = initialData?.id || initialData?.cliente_id || null;
       
       const payload = {
         nome_fantasia: nome,
@@ -91,7 +82,6 @@ export function NewClientModal({ isOpen, onClose, onSuccess, initialData }: NewC
       } else {
         const clientData = createCliente(payload);
         clientId = clientData.id;
-        setCreatedClientId(clientId);
       }
 
       if (images.length > 0 && clientId) {
@@ -118,7 +108,7 @@ export function NewClientModal({ isOpen, onClose, onSuccess, initialData }: NewC
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
       <div className="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-lg shadow-xl border border-gray-100 dark:border-slate-800 overflow-hidden max-h-[90vh] flex flex-col">
         <div className="px-6 py-4 border-b border-gray-100 dark:border-slate-800 flex justify-between items-center shrink-0">
           <h2 className="text-lg font-bold text-gray-900 dark:text-slate-100">{initialData ? 'Editar Cliente' : 'Novo Cliente'}</h2>
@@ -203,6 +193,7 @@ export function NewClientModal({ isOpen, onClose, onSuccess, initialData }: NewC
                 <div className="grid grid-cols-4 sm:grid-cols-5 gap-3 mb-3">
                   {images.map((img, index) => (
                     <div key={index} className="relative group aspect-square rounded-xl overflow-hidden border border-gray-200 dark:border-slate-700 bg-gray-100 dark:bg-slate-800 cursor-pointer" onClick={() => setPreviewImageUrl(URL.createObjectURL(img))}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={URL.createObjectURL(img)} alt="preview" className="w-full h-full object-cover" />
                       <button
                         type="button"

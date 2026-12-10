@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useMemo } from "react";
-import { TrendingUp, ChevronLeft, ChevronRight } from "lucide-react";
+import { TrendingUp, TrendingDown, Wallet, ChevronLeft, ChevronRight } from "lucide-react";
 import { listOrdensServico, type MockOrdemServico } from "@/lib/mockPrintDb";
 
 export default function FinanceiroPage() {
@@ -68,10 +68,10 @@ export default function FinanceiroPage() {
       </div>
 
       {/* Resumo */}
-      <div className="grid grid-cols-1 md:grid-cols-1 gap-6 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-gray-100 dark:border-slate-800 shadow-sm relative overflow-hidden group">
           <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-            <TrendingUp className="w-24 h-24" />
+            <TrendingUp className="w-20 h-20" />
           </div>
           <div className="flex items-center gap-3 mb-4">
             <div className="p-2 bg-green-50 dark:bg-green-900/30 rounded-xl">
@@ -79,7 +79,33 @@ export default function FinanceiroPage() {
             </div>
             <h3 className="text-[14px] font-semibold text-gray-600 dark:text-slate-400">Total Faturado</h3>
           </div>
-          <p className="text-[28px] font-bold text-gray-900 dark:text-slate-100">{formatCurrency(totalReceita)}</p>
+          <p className="text-[26px] font-bold text-gray-900 dark:text-slate-100">{formatCurrency(totalReceita)}</p>
+        </div>
+
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-gray-100 dark:border-slate-800 shadow-sm relative overflow-hidden group">
+          <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+            <TrendingDown className="w-20 h-20" />
+          </div>
+          <div className="flex items-center gap-3 mb-4">
+            <div className="p-2 bg-orange-50 dark:bg-orange-900/30 rounded-xl">
+              <TrendingDown className="w-5 h-5 text-[#F97316]" />
+            </div>
+            <h3 className="text-[14px] font-semibold text-gray-600 dark:text-slate-400">Custo de Produção</h3>
+          </div>
+          <p className="text-[26px] font-bold text-gray-900 dark:text-slate-100">{formatCurrency(totalCusto)}</p>
+        </div>
+
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-gray-100 dark:border-slate-800 shadow-sm relative overflow-hidden group">
+          <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+            <Wallet className="w-20 h-20" />
+          </div>
+          <div className="flex items-center gap-3 mb-4">
+            <div className="p-2 bg-teal-50 dark:bg-teal-900/30 rounded-xl">
+              <Wallet className="w-5 h-5 text-[#0F766E] dark:text-teal-400" />
+            </div>
+            <h3 className="text-[14px] font-semibold text-gray-600 dark:text-slate-400">Lucro Líquido</h3>
+          </div>
+          <p className="text-[26px] font-bold text-[#0F766E] dark:text-teal-400">{formatCurrency(totalLucro)}</p>
         </div>
       </div>
 
@@ -94,21 +120,26 @@ export default function FinanceiroPage() {
             <thead className="bg-gray-50/50 dark:bg-slate-800/50 text-gray-500 dark:text-slate-400">
               <tr>
                 <th className="px-6 py-4 font-semibold">Data / Serviço</th>
-                <th className="px-6 py-4 font-semibold">Valor Cobrado</th>
+                <th className="px-6 py-4 font-semibold">Cliente</th>
+                <th className="px-6 py-4 font-semibold text-right">Custo</th>
+                <th className="px-6 py-4 font-semibold text-right">Valor Cobrado</th>
+                <th className="px-6 py-4 font-semibold text-right">Lucro</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-slate-800/50">
               {loading ? (
                 <tr>
-                  <td colSpan={2} className="px-6 py-8 text-center text-gray-400">Carregando financeiro...</td>
+                  <td colSpan={5} className="px-6 py-8 text-center text-gray-400">Carregando financeiro...</td>
                 </tr>
               ) : servicos.length === 0 ? (
                 <tr>
-                  <td colSpan={2} className="px-6 py-8 text-center text-gray-400">Nenhum serviço registrado ainda.</td>
+                  <td colSpan={5} className="px-6 py-8 text-center text-gray-400">Nenhum serviço registrado ainda.</td>
                 </tr>
               ) : (
                 currentServicos.map((serv) => {
                   const venda = Number(serv.valor_venda) || 0;
+                  const custo = Number(serv.custo_producao) || 0;
+                  const lucro = venda - custo;
                   const dt = new Date(serv.created_at).toLocaleDateString('pt-BR');
 
                   return (
@@ -117,8 +148,17 @@ export default function FinanceiroPage() {
                         <p className="font-bold text-gray-900 dark:text-slate-100">{serv.produto_nome}</p>
                         <p className="text-[12px] text-gray-500 dark:text-slate-400 mt-0.5">{dt}</p>
                       </td>
-                      <td className="px-6 py-4 font-medium text-green-600 dark:text-green-500">
+                      <td className="px-6 py-4 text-gray-600 dark:text-slate-300">
+                        {serv.cliente_nome}
+                      </td>
+                      <td className="px-6 py-4 text-right text-gray-500 dark:text-slate-400 whitespace-nowrap">
+                        {formatCurrency(custo)}
+                      </td>
+                      <td className="px-6 py-4 text-right font-semibold text-green-600 dark:text-green-400 whitespace-nowrap">
                         {formatCurrency(venda)}
+                      </td>
+                      <td className="px-6 py-4 text-right font-bold text-[#0F766E] dark:text-teal-400 whitespace-nowrap">
+                        {formatCurrency(lucro)}
                       </td>
                     </tr>
                   )
@@ -137,16 +177,21 @@ export default function FinanceiroPage() {
           ) : (
             currentServicos.map((serv) => {
               const venda = Number(serv.valor_venda) || 0;
+              const custo = Number(serv.custo_producao) || 0;
+              const lucro = venda - custo;
               const dt = new Date(serv.created_at).toLocaleDateString('pt-BR');
 
               return (
                 <div key={serv.id} className="p-4 flex flex-col gap-2 hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                  <div className="flex justify-between items-center">
-                    <div>
-                      <p className="font-bold text-gray-900 dark:text-slate-100 text-[15px]">{serv.produto_nome}</p>
-                      <p className="text-[12px] text-gray-500 dark:text-slate-400 mt-0.5">{dt}</p>
+                  <div className="flex justify-between items-start gap-3">
+                    <div className="min-w-0">
+                      <p className="font-bold text-gray-900 dark:text-slate-100 text-[15px] truncate">{serv.produto_nome}</p>
+                      <p className="text-[12px] text-gray-500 dark:text-slate-400 mt-0.5">{serv.cliente_nome} • {dt}</p>
                     </div>
-                    <span className="font-bold text-green-600 dark:text-green-500 text-[15px]">{formatCurrency(venda)}</span>
+                    <div className="text-right shrink-0">
+                      <span className="font-bold text-green-600 dark:text-green-400 text-[15px] block">{formatCurrency(venda)}</span>
+                      <span className="text-[11px] font-semibold text-[#0F766E] dark:text-teal-400">Lucro: {formatCurrency(lucro)}</span>
+                    </div>
                   </div>
                 </div>
               )

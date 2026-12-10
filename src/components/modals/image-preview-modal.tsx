@@ -27,19 +27,21 @@ export function ImagePreviewModal({ isOpen, onClose, imageUrl }: ImagePreviewMod
         className="absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
-      <div className="relative w-full max-w-5xl max-h-[90vh] flex flex-col items-center justify-center animate-in fade-in zoom-in-95 duration-200 pointer-events-none">
-        <div className="pointer-events-auto relative">
+      <div className="relative w-full max-w-4xl max-h-[90vh] flex flex-col items-center justify-center animate-in fade-in zoom-in-95 duration-200 pointer-events-none">
+        <div className="pointer-events-auto relative flex flex-col items-center">
           <button
             onClick={onClose}
-            className="absolute -top-12 right-0 w-10 h-10 flex items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
+            aria-label="Fechar pré-visualização"
+            className="absolute -top-12 right-0 w-10 h-10 flex items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
           
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img 
             src={imageUrl} 
             alt="Preview" 
-            className="w-auto h-auto max-w-full max-h-[80vh] object-contain rounded-xl shadow-2xl bg-white/5"
+            className="min-w-[280px] sm:min-w-[520px] max-w-[90vw] max-h-[80vh] w-auto h-auto object-contain rounded-2xl shadow-2xl bg-white dark:bg-slate-900 p-2"
           />
         </div>
       </div>
